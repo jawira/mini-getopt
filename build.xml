@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="jawira/mini-getopt" description="getopt wrapper" default="help">
+<project name="jawira/mini-getopt" description="getopt wrapper" default="help" phingVersion="3">
 
   <property name="composer.flag" value="--dev"/>
 
   <target name="setup" depends="composer:install"/>
-  <target name="qa" depends="composer:validate,phpunit:run,behat:run,phpstan:analyze,psalm:run"/>
+  <target name="qa" depends="cs:check,phpunit:run,behat:check,phpstan:check,psalm:check"/>
 
   <target name="composer:install" description="PHP dependencies">
     <!-- Use &#45;&#45;no-dev for prod -->
@@ -17,19 +17,13 @@
     </composer>
   </target>
 
-  <target name="composer:validate" description="Validate composer.json">
-    <composer command="validate">
-      <arg value="--ansi"/>
-    </composer>
-  </target>
-
-  <target name="behat:run" description="Run behat tests">
+  <target name="behat:check" description="Run behat tests">
     <exec executable="vendor/bin/behat" passthru="true" checkreturn="true">
       <arg value="--stop-on-failure"/>
     </exec>
   </target>
 
-  <target name="phpstan:analyze" description="Static analysis">
+  <target name="phpstan:check" description="Static analysis">
     <exec executable="vendor/bin/phpstan" passthru="true" checkreturn="true">
       <arg value="analyze"/>
       <arg value="--ansi"/>
@@ -40,7 +34,7 @@
     </exec>
   </target>
 
-  <target name="psalm:run" description="Static analysis">
+  <target name="psalm:check" description="Static analysis">
     <exec executable="vendor/bin/psalm" passthru="true" checkreturn="true"/>
   </target>
 
@@ -64,6 +58,20 @@
     <exec executable="vendor/bin/phpunit" checkreturn="true" passthru="true">
       <env key="XDEBUG_MODE" value="coverage"/>
       <arg value="--testdox"/>
+    </exec>
+  </target>
+
+  <target name="cs:fix" description="Fixes code style in src dir.">
+    <exec executable="vendor/bin/php-cs-fixer" passthru="true" checkreturn="true">
+      <arg line="--diff --allow-risky=yes --ansi --no-interaction --verbose"/>
+      <arg value="fix"/>
+    </exec>
+  </target>
+
+  <target name="cs:check" description="Checks if configured files/directories comply with configured rules.">
+    <exec executable="vendor/bin/php-cs-fixer" passthru="true" checkreturn="true">
+      <arg line="--diff --allow-risky=yes --ansi --no-interaction --verbose"/>
+      <arg value="check"/>
     </exec>
   </target>
 

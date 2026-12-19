@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php: [ 7.4,8.0,8.1,8.2,8.3 ]
+        php: [ 8.2,8.3,8.4,8.5 ]
     steps:
       - uses: actions/checkout@v4
-      - uses: "ramsey/composer-install@v3"
+      - uses: ramsey/composer-install@v4
       - name: Phing Build
         uses: phingofficial/phing-github-action@main
         with:
           longtargets: true
-          version: 3.0.0
-          targets: behat:run phpstan:analyze psalm:run
+          version: 3.1.2
+          targets: cs:check phpunit:check behat:check phpstan:check psalm:check

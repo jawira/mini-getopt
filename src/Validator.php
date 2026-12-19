@@ -3,14 +3,16 @@
 namespace Jawira\MiniGetopt;
 
 use function ctype_alnum;
-use function Jawira\TheLostFunctions\str_bytes;
+use function strlen;
 
 /**
- * Class Validator
+ * Class Validator.
  *
  * @author  Jawira Portugal <dev@tugal.be>
- * @package Jawira\MiniGetopt
+ *
  * @internal
+ *
+ * @copyright © 2018-2026 Jawira Portugal
  */
 class Validator
 {
@@ -21,8 +23,8 @@ class Validator
      */
     public static function isShortOption(string $shortOption): bool
     {
-        $isAlnum   = ctype_alnum($shortOption);
-        $isOneChar = str_bytes($shortOption) === 1;
+        $isAlnum = ctype_alnum($shortOption);
+        $isOneChar = 1 === strlen($shortOption);
 
         return $isAlnum && $isOneChar;
     }
@@ -34,8 +36,8 @@ class Validator
      */
     public static function isLongOption(string $longOption): bool
     {
-        $isAlnum     = ctype_alnum($longOption);
-        $isManyChars = str_bytes($longOption) > 1;
+        $isAlnum = ctype_alnum($longOption);
+        $isManyChars = strlen($longOption) > 1;
 
         return $isAlnum && $isManyChars;
     }
@@ -45,7 +47,7 @@ class Validator
      */
     public static function isEmptyString(string $string): bool
     {
-        return $string === Value::EMPTY_STRING;
+        return Value::EMPTY_STRING === $string;
     }
 
     /**

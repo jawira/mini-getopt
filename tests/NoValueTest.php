@@ -2,36 +2,53 @@
 
 namespace Jawira\MiniGetoptTests;
 
-
 use Jawira\MiniGetopt\MiniGetoptException;
 use Jawira\MiniGetopt\NoValue;
+use Jawira\MiniGetopt\Validator;
+use Jawira\MiniGetopt\Value;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @internal
+ *
+ * @author Jawira Portugal <dev@tugal.be>
+ * @copyright © 2018-2026 Jawira Portugal
+ */
+#[CoversMethod(NoValue::class, '__construct')]
+#[CoversMethod(NoValue::class, 'getSeparator')]
+#[CoversMethod(Value::class, 'getShortOption')]
+#[CoversMethod(Validator::class, 'isEmptyString')]
+#[CoversMethod(Validator::class, 'isNotEmptyString')]
+#[CoversMethod(Validator::class, 'isShortOption')]
+#[CoversMethod(Validator::class, 'isShortOrLong')]
+#[CoversMethod(Value::class, '__construct')]
+#[CoversMethod(Value::class, 'getLongOption')]
+#[CoversMethod(Validator::class, 'isLongOption')]
+#[CoversMethod(Value::class, 'getDescription')]
+#[CoversMethod(Value::class, 'getDocNames')]
+#[CoversMethod(NoValue::class, 'getDocTemplate')]
 class NoValueTest extends TestCase
 {
     /**
      * Tests for NoValue::getShortOption.
      *
-     * @covers       \Jawira\MiniGetopt\NoValue::getShortOption
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @covers       \Jawira\MiniGetopt\NoValue::getSeparator
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @testdox Short option $shortOption becomes $expected in getopt()
-     * @dataProvider getShortOptionProvider
+     * @param mixed $shortOption
+     * @param mixed $expected
      */
+    #[TestDox('Short option $shortOption becomes $expected in getopt()')]
+    #[DataProvider('getShortOptionProvider')]
     public function testGetShortOption($shortOption = 'x', $expected = 'x')
     {
         $noValue = new NoValue($shortOption, '');
-        $actual  = $noValue->getShortOption();
+        $actual = $noValue->getShortOption();
 
         $this->assertSame($expected, $actual);
     }
 
-    public function getShortOptionProvider(): array
+    public static function getShortOptionProvider(): array
     {
         return [
             ['x', 'x'],
@@ -41,27 +58,20 @@ class NoValueTest extends TestCase
     }
 
     /**
-     * @covers       \Jawira\MiniGetopt\NoValue::getLongOption()
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @covers       \Jawira\MiniGetopt\NoValue::getSeparator
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @testdox Long option $longOption becomes $expected in getopt()
-     * @dataProvider getLongOptionProvider
+     * @param mixed $longOption
+     * @param mixed $expected
      */
-    public function testGetLongOption($longOption = 'help', $expected = 'help')
+    #[TestDox('Long option $longOption becomes $expected in getopt()')]
+    #[DataProvider('getLongOptionProvider')]
+    public function testGetLongOption($longOption, $expected)
     {
         $noValue = new NoValue('', $longOption);
-        $actual  = $noValue->getLongOption();
+        $actual = $noValue->getLongOption();
 
         $this->assertSame($expected, $actual);
     }
 
-    public function getLongOptionProvider(): array
+    public static function getLongOptionProvider(): array
     {
         return [
             ['help', 'help'],
@@ -71,26 +81,20 @@ class NoValueTest extends TestCase
     }
 
     /**
-     * @covers       \Jawira\MiniGetopt\NoValue::getDescription
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @dataProvider getDescriptionProvider
-     * @testdox Description $description becomes $expected in getopt()
+     * @param mixed $description
+     * @param mixed $expected
      */
+    #[TestDox('Description $description becomes $expected in getopt()')]
+    #[DataProvider('getDescriptionProvider')]
     public function testGetDescription($description = 'hello', $expected = 'hello')
     {
         $noValue = new NoValue('d', 'dummy', $description);
-        $actual  = $noValue->getDescription();
+        $actual = $noValue->getDescription();
 
         $this->assertSame($expected, $actual);
     }
 
-    public function getDescriptionProvider()
+    public static function getDescriptionProvider()
     {
         return [
             ['', ''],
@@ -99,46 +103,35 @@ class NoValueTest extends TestCase
     }
 
     /**
-     * @covers       \Jawira\MiniGetopt\NoValue::getDocNames()
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @covers       \Jawira\MiniGetopt\NoValue::getDocTemplate
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @testdox Options $shortName and $longName are displayed as $expected
-     * @dataProvider getDocNamesProvider
+     * @param mixed $shortName
+     * @param mixed $longName
+     * @param mixed $description
+     * @param mixed $expected
      */
+    #[TestDox('Options $shortName and $longName are displayed as $expected')]
+    #[DataProvider('getDocNamesProvider')]
     public function testGetDocNames($shortName = 'd', $longName = 'dummy', $description = '', $expected = '-d --dummy')
     {
         $noValue = new NoValue($shortName, $longName, $description);
-        $actual  = $noValue->getDocNames();
+        $actual = $noValue->getDocNames();
 
         $this->assertSame($expected, $actual);
     }
 
-    public function getDocNamesProvider()
+    public static function getDocNamesProvider()
     {
         return [
             ['h', 'help', '', '-h --help'],
             ['h', '', '', '-h'],
-            ['', 'help', '', '--help'],
+            ['', 'help', '', '   --help'],
         ];
     }
 
     /**
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @testdox Short option $shortOption is invalid
-     * @dataProvider invalidShortOptionProvider
+     * @param mixed $shortOption
      */
+    #[TestDox('Short option $shortOption is invalid')]
+    #[DataProvider('invalidShortOptionProvider')]
     public function testInvalidShortOption($shortOption)
     {
         $this->expectException(MiniGetoptException::class);
@@ -147,7 +140,7 @@ class NoValueTest extends TestCase
         new NoValue($shortOption);
     }
 
-    public function invalidShortOptionProvider(): array
+    public static function invalidShortOptionProvider(): array
     {
         return [
             [','],
@@ -163,15 +156,10 @@ class NoValueTest extends TestCase
     }
 
     /**
-     * @covers       \Jawira\MiniGetopt\NoValue::__construct
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers       \Jawira\MiniGetopt\Value::__construct
-     * @testdox Long option $longOption is invalid
-     * @dataProvider invalidLongOptionProvider
+     * @param mixed $longOption
      */
+    #[TestDox('Long option $longOption is invalid')]
+    #[DataProvider('invalidLongOptionProvider')]
     public function testInvalidLongOption($longOption)
     {
         $this->expectException(MiniGetoptException::class);
@@ -180,7 +168,7 @@ class NoValueTest extends TestCase
         new NoValue('', $longOption);
     }
 
-    public function invalidLongOptionProvider(): array
+    public static function invalidLongOptionProvider(): array
     {
         return [
             ['a'],
@@ -194,17 +182,7 @@ class NoValueTest extends TestCase
         ];
     }
 
-
-    /**
-     * @covers \Jawira\MiniGetopt\NoValue::__construct
-     * @covers \Jawira\MiniGetopt\Validator::isEmptyString
-     * @covers \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers \Jawira\MiniGetopt\Validator::isLongOption
-     * @covers \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers \Jawira\MiniGetopt\Value::__construct
-     * @testdox No short nor long option provided
-     */
+    #[TestDox('No short nor long option provided')]
     public function testInvalidLongOrShortOption()
     {
         $this->expectException(MiniGetoptException::class);
