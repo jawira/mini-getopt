@@ -4,7 +4,7 @@
   <property name="composer.flag" value="--dev"/>
 
   <target name="setup" depends="composer:install"/>
-  <target name="qa" depends="cs:check,phpunit:run,behat:check,phpstan:check,psalm:check"/>
+  <target name="qa" depends="cs:check,phpunit:check,behat:check,phpstan:check,psalm:check"/>
 
   <target name="composer:install" description="PHP dependencies">
     <!-- Use &#45;&#45;no-dev for prod -->
@@ -48,7 +48,7 @@
     <visualizer format="svg"/>
   </target>
 
-  <target name="phpunit:run" description="Run unitary tests">
+  <target name="phpunit:check" description="Run unitary tests">
     <exec executable="vendor/bin/phpunit" checkreturn="true" passthru="true">
       <env key="XDEBUG_MODE" value="coverage"/>
     </exec>
