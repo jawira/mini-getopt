@@ -4,17 +4,39 @@ on: [ pull_request ]
 
 jobs:
 
-  phing:
-    runs-on: ubuntu-latest
+  qa:
     strategy:
       matrix:
-        php: [ 7.4,8.0,8.1,8.2,8.3 ]
+        php: [ 8.2,8.3,8.4,8.5 ]
+
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: "ramsey/composer-install@v3"
-      - name: Phing Build
-        uses: phingofficial/phing-github-action@main
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
-          longtargets: true
-          version: 3.0.0
-          targets: behat:run phpstan:analyze psalm:run
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl
+          coverage: xdebug
+          tools: phing:v3
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build project
+        run: phing composer:install
+
+      - name: Code Style
+        run: phing -longtargets cs:check
+
+      - name: PHPUnit
+        run: phing -longtargets phpunit:check
+
+      - name: Behat
+        run: phing -longtargets behat:check
+
+      - name: PHPStan
+        run: phing -longtargets phpstan:check
+
+      - name: Psalm
+        run: phing -longtargets psalm:check

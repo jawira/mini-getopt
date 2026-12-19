@@ -3,32 +3,41 @@
 namespace Jawira\MiniGetoptTests;
 
 use Jawira\MiniGetopt\Validator;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @internal
+ *
+ * @author Jawira Portugal <dev@tugal.be>
+ * @copyright © 2018-2026 Jawira Portugal
+ */
+#[CoversMethod(Validator::class, 'isEmptyString')]
+#[CoversMethod(Validator::class, 'isNotEmptyString')]
+#[CoversMethod(Validator::class, 'isShortOption')]
+#[CoversMethod(Validator::class, 'isLongOption')]
+#[CoversMethod(Validator::class, 'isShortOrLong')]
 class ValidatorTest extends TestCase
 {
-
-    /**
-     * @covers  \Jawira\MiniGetopt\Validator::isEmptyString
-     * @testdox The value "$value" is empty string
-     */
-    function testIsEmptyString()
+    #[TestDox('The value "$value" is empty string')]
+    public function testIsEmptyString()
     {
         $this->assertTrue(Validator::isEmptyString(''));
     }
 
     /**
-     * @dataProvider isNotEmptyStringProvider
-     * @covers       \Jawira\MiniGetopt\Validator::isNotEmptyString
-     * @covers       \Jawira\MiniGetopt\Validator::isEmptyString
-     * @testdox      The value "$value" is not empty string
+     * @param mixed $value
      */
-    function testIsNotEmptyString($value)
+    #[TestDox('The value "$value" is not empty string')]
+    #[DataProvider('isNotEmptyStringProvider')]
+    public function testIsNotEmptyString($value)
     {
         $this->assertTrue(Validator::isNotEmptyString($value));
     }
 
-    function isNotEmptyStringProvider()
+    public static function isNotEmptyStringProvider()
     {
         return [
             [' '],
@@ -40,18 +49,19 @@ class ValidatorTest extends TestCase
     }
 
     /**
-     * @dataProvider isShortOptionProvider
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @testdox      The value "$value" is a short option
+     * @param mixed $value
+     * @param mixed $expected
      */
-    function testIsShortOption($value, $expected)
+    #[TestDox('The value "$value" is a short option')]
+    #[DataProvider('isShortOptionProvider')]
+    public function testIsShortOption($value, $expected)
     {
         $result = Validator::isShortOption($value);
         $this->assertIsBool($result);
         $this->assertSame($result, $expected);
     }
 
-    public function isShortOptionProvider()
+    public static function isShortOptionProvider()
     {
         return [
             ['A', true],
@@ -72,18 +82,19 @@ class ValidatorTest extends TestCase
     }
 
     /**
-     * @dataProvider isLongOptionProvider
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @testdox      The value "$value" is a long option
+     * @param mixed $value
+     * @param mixed $expected
      */
-    function testIsLongOption($value, $expected)
+    #[TestDox('The value "$value" is a long option')]
+    #[DataProvider('isLongOptionProvider')]
+    public function testIsLongOption($value, $expected)
     {
         $result = Validator::isLongOption($value);
         $this->assertIsBool($result);
         $this->assertSame($result, $expected);
     }
 
-    public function isLongOptionProvider()
+    public static function isLongOptionProvider()
     {
         return [
             [' ', false],
@@ -106,20 +117,20 @@ class ValidatorTest extends TestCase
     }
 
     /**
-     * @dataProvider isShortOrLongProvider
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOrLong
-     * @covers       \Jawira\MiniGetopt\Validator::isShortOption
-     * @covers       \Jawira\MiniGetopt\Validator::isLongOption
-     * @testdox      At least one of "$short" or "$long" is a valid option
+     * @param mixed $short
+     * @param mixed $long
+     * @param mixed $expected
      */
-    function testIsShortOrLong($short, $long, $expected)
+    #[TestDox('At least one of "$short" or "$long" is a valid option')]
+    #[DataProvider('isShortOrLongProvider')]
+    public function testIsShortOrLong($short, $long, $expected)
     {
         $result = Validator::isShortOrLong($short, $long);
         $this->assertIsBool($result);
         $this->assertSame($result, $expected);
     }
 
-    public function isShortOrLongProvider()
+    public static function isShortOrLongProvider()
     {
         return [
             ['a', 'qsdf', true],

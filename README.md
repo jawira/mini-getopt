@@ -38,11 +38,11 @@ PHP code:
 // resources/example.php
 // Preparing options
 $mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired('f', 'format');    // value is required
-$mg->addOptional('r', 'retry');     // value is optional
-$mg->addOptional('q', '');          // only short option
-$mg->addNoValue('v', 'verbose');    // no value
-$mg->addNoValue('', 'version');     // only long option
+$mg->addRequired(shortOption: 'f', longOption: 'format');  // value is required
+$mg->addOptional(shortOption: 'r', longOption: 'retry');   // value is optional
+$mg->addOptional(shortOption: 'q');                        // only short option
+$mg->addNoValue(shortOption: 'v', longOption: 'verbose');  // no value
+$mg->addNoValue(longOption: 'version');                    // only long option
 
 // Calling getopt
 var_export($mg->getopt());
@@ -113,8 +113,8 @@ array (
 ```php
 // Setup
 $mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired('f', 'format');
-$mg->addNoValue('v', 'verbose');
+$mg->addRequired(shortOption: 'f', longOption: 'format');
+$mg->addNoValue(shortOption: 'v', longOption: 'verbose');
 
 // Calling getopt function with `optind` parameter
 $optind = null;
@@ -132,32 +132,22 @@ Generate doc
 
 ```php
 $mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired('f', 'format', 'Format to export', 'png|gif|svg');
-$mg->addOptional('r', 'retry', 'Retry on error', 'count');
-$mg->addOptional('q', '', 'Quiet mode', 'yes|no');
-$mg->addNoValue('v', 'verbose', 'Display verbose messages');
-$mg->addNoValue('', 'version', 'Show version');
+$mg->addRequired(shortOption: 'f', longOption: 'format', description: 'Format to export', placeholder: 'png|gif|svg');
+$mg->addOptional(shortOption: 'r', longOption: 'retry', description: 'Retry on error', placeholder: 'count');
+$mg->addOptional(shortOption: 'q', description: 'Quiet mode', placeholder: 'yes|no');
+$mg->addNoValue(shortOption: 'v', longOption: 'verbose', description: 'Display verbose messages');
+$mg->addNoValue(longOption: 'version', description: 'Show version');
 echo $mg->doc();
 ```
 
 ```console
-$ php resource/example.php
-OPTIONS
-
--f, --format=<png|gif|svg>
-Format to export
-
--r, --retry=[count]
-Retry on error
-
--q=[yes|no]
-Quiet mode
-
--v, --verbose
-Display verbose messages
-
---version
-Show version
+$ php resources/example.php
+Options:
+  -f --format=<png|gif|svg>  Format to export
+  -r --retry=[count]         Retry on error
+  -q=[yes|no]                Quiet mode
+  -v --verbose               Display verbose messages
+     --version               Show version
 
 ```
 

@@ -4,6 +4,8 @@ namespace Jawira\MiniGetopt;
 
 use Exception;
 
-class MiniGetoptException extends Exception
-{
-}
+/**
+ * @author Jawira Portugal <dev@tugal.be>
+ * @copyright © 2018-2026 Jawira Portugal
+ */
+class MiniGetoptException extends Exception {}

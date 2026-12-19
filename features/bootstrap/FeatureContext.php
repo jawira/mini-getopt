@@ -2,38 +2,37 @@
 
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
+use Behat\Step\Given;
+use Behat\Step\Then;
+use Behat\Step\When;
 
 class FeatureContext implements Context
 {
-    protected $command;
-    protected $output;
+    protected string $command;
+    protected string|false|null $output;
 
     /**
-     * @Given I have the command :myCommand
-     *
      * @param string $myCommand Command to execute
      */
-    public function iHaveTheCommand($myCommand)
+    #[Given('I have the command :myCommand')]
+    public function iHaveTheCommand(string $myCommand): void
     {
         $this->command = $myCommand;
     }
 
-    /**
-     * @When I execute previous command
-     */
-    public function iExecutePreviousCommand()
+    #[When('I execute previous command')]
+    public function iExecutePreviousCommand(): void
     {
         $this->output = shell_exec($this->command);
     }
 
     /**
-     * @Then I should have the following output:
-     *
-     * @param \Behat\Gherkin\Node\PyStringNode $expected Expected output
+     * @param PyStringNode $expected Expected output
      *
      * @throws \Exception
      */
-    public function iShouldHaveTheFollowingOutput(PyStringNode $expected)
+    #[Then('I should have the following output:')]
+    public function iShouldHaveTheFollowingOutput(PyStringNode $expected): void
     {
         $expectedString = strval($expected);
         $output = $this->output;
