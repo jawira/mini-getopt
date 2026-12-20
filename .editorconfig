@@ -21,6 +21,7 @@ ij_php_phpdoc_use_fqcn                     = true
 
 [*.{md, markdown}]
 trim_trailing_whitespace = false
+max_line_length = 80
 
 [*.feature]
 trim_trailing_whitespace = false
