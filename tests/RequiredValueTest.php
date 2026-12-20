@@ -51,6 +51,8 @@ class RequiredValueTest extends TestCase
             ['x', 'x:'],
             ['A', 'A:'],
             ['1', '1:'],
+            ['Z', 'Z:'],
+            ['9', '9:'],
         ];
     }
 
@@ -74,6 +76,9 @@ class RequiredValueTest extends TestCase
             ['help', 'help:'],
             ['HELP', 'HELP:'],
             ['007', '007:'],
+            ['ab', 'ab:'],
+            ['camelCase', 'camelCase:'],
+            ['option2', 'option2:'],
         ];
     }
 
@@ -96,6 +101,9 @@ class RequiredValueTest extends TestCase
         return [
             ['', ''],
             ['Hello world', 'Hello world'],
+            ['  spaces kept  ', '  spaces kept  '],
+            ['Ünïcödé ✓', 'Ünïcödé ✓'],
+            ["Multi\nline", "Multi\nline"],
         ];
     }
 
@@ -121,6 +129,8 @@ class RequiredValueTest extends TestCase
             ['h', 'help', '', '-h --help=<value>'],
             ['h', '', '', '-h=<value>'],
             ['', 'help', '', '   --help=<value>'],
+            ['1', '007', 'Description is not displayed', '-1 --007=<value>'],
+            ['', 'ab', '', '   --ab=<value>'],
         ];
     }
 
@@ -149,6 +159,12 @@ class RequiredValueTest extends TestCase
             ['%'],
             ['£'],
             [' '],
+            ['-'],
+            ['_'],
+            ["\t"],
+            ["\n"],
+            ['a '],
+            [' a'],
         ];
     }
 
@@ -176,6 +192,14 @@ class RequiredValueTest extends TestCase
             ['hello?'],
             ['@@'],
             ['<qsdf'],
+            ['my-option'],
+            ['my_option'],
+            ['with space'],
+            [' help'],
+            ['help '],
+            ['--help'],
+            ['help:'],
+            ['help='],
         ];
     }
 
@@ -186,5 +210,63 @@ class RequiredValueTest extends TestCase
         $this->expectExceptionMessage('You should define at least short option or long option');
 
         new RequiredValue();
+    }
+
+    #[TestDox('Short option is not affected by long option')]
+    public function testShortOptionWithLongOption(): void
+    {
+        $value = new RequiredValue('x', 'extra');
+
+        $this->assertSame('x:', $value->getShortOption());
+        $this->assertSame('extra:', $value->getLongOption());
+    }
+
+    #[TestDox('Description is empty by default')]
+    public function testDefaultDescription(): void
+    {
+        $this->assertSame('', (new RequiredValue('x'))->getDescription());
+    }
+
+    #[TestDox('Invalid short option is reported even when long option is valid')]
+    public function testInvalidShortWithValidLong(): void
+    {
+        $this->expectException(MiniGetoptException::class);
+        $this->expectExceptionMessage('Invalid short option');
+
+        new RequiredValue('xx', 'valid');
+    }
+
+    #[TestDox('Invalid long option is reported even when short option is valid')]
+    public function testValidShortWithInvalidLong(): void
+    {
+        $this->expectException(MiniGetoptException::class);
+        $this->expectExceptionMessage('Invalid long option');
+
+        new RequiredValue('x', 'in-valid');
+    }
+
+    /**
+     * @param mixed $shortName
+     * @param mixed $longName
+     * @param mixed $placeholder
+     * @param mixed $expected
+     */
+    #[TestDox('Placeholder $placeholder is displayed as $expected')]
+    #[DataProvider('getDocNamesWithPlaceholderProvider')]
+    public function testGetDocNamesWithPlaceholder($shortName, $longName, $placeholder, $expected)
+    {
+        $value = new RequiredValue($shortName, $longName, '', $placeholder);
+
+        $this->assertSame($expected, $value->getDocNames());
+    }
+
+    public static function getDocNamesWithPlaceholderProvider(): array
+    {
+        return [
+            ['f', 'format', 'png|gif|svg', '-f --format=<png|gif|svg>'],
+            ['f', '', 'file', '-f=<file>'],
+            ['', 'format', 'type', '   --format=<type>'],
+            ['f', 'format', '', '-f --format=<>'],
+        ];
     }
 }

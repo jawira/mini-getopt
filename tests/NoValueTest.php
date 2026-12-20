@@ -54,6 +54,8 @@ class NoValueTest extends TestCase
             ['x', 'x'],
             ['A', 'A'],
             ['1', '1'],
+            ['Z', 'Z'],
+            ['9', '9'],
         ];
     }
 
@@ -77,6 +79,9 @@ class NoValueTest extends TestCase
             ['help', 'help'],
             ['HELP', 'HELP'],
             ['007', '007'],
+            ['ab', 'ab'],
+            ['camelCase', 'camelCase'],
+            ['option2', 'option2'],
         ];
     }
 
@@ -99,6 +104,9 @@ class NoValueTest extends TestCase
         return [
             ['', ''],
             ['Hello world', 'Hello world'],
+            ['  spaces kept  ', '  spaces kept  '],
+            ['Ünïcödé ✓', 'Ünïcödé ✓'],
+            ["Multi\nline", "Multi\nline"],
         ];
     }
 
@@ -124,6 +132,8 @@ class NoValueTest extends TestCase
             ['h', 'help', '', '-h --help'],
             ['h', '', '', '-h'],
             ['', 'help', '', '   --help'],
+            ['1', '007', 'Description is not displayed', '-1 --007'],
+            ['', 'ab', '', '   --ab'],
         ];
     }
 
@@ -152,6 +162,12 @@ class NoValueTest extends TestCase
             ['%'],
             ['£'],
             [' '],
+            ['-'],
+            ['_'],
+            ["\t"],
+            ["\n"],
+            ['a '],
+            [' a'],
         ];
     }
 
@@ -179,6 +195,14 @@ class NoValueTest extends TestCase
             ['hello?'],
             ['@@'],
             ['<qsdf'],
+            ['my-option'],
+            ['my_option'],
+            ['with space'],
+            [' help'],
+            ['help '],
+            ['--help'],
+            ['help:'],
+            ['help='],
         ];
     }
 
@@ -189,5 +213,38 @@ class NoValueTest extends TestCase
         $this->expectExceptionMessage('You should define at least short option or long option');
 
         new NoValue();
+    }
+
+    #[TestDox('Short option is not affected by long option')]
+    public function testShortOptionWithLongOption(): void
+    {
+        $value = new NoValue('x', 'extra');
+
+        $this->assertSame('x', $value->getShortOption());
+        $this->assertSame('extra', $value->getLongOption());
+    }
+
+    #[TestDox('Description is empty by default')]
+    public function testDefaultDescription(): void
+    {
+        $this->assertSame('', (new NoValue('x'))->getDescription());
+    }
+
+    #[TestDox('Invalid short option is reported even when long option is valid')]
+    public function testInvalidShortWithValidLong(): void
+    {
+        $this->expectException(MiniGetoptException::class);
+        $this->expectExceptionMessage('Invalid short option');
+
+        new NoValue('xx', 'valid');
+    }
+
+    #[TestDox('Invalid long option is reported even when short option is valid')]
+    public function testValidShortWithInvalidLong(): void
+    {
+        $this->expectException(MiniGetoptException::class);
+        $this->expectExceptionMessage('Invalid long option');
+
+        new NoValue('x', 'in-valid');
     }
 }

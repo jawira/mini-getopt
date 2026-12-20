@@ -25,7 +25,7 @@ $rules = [
     ],
 ];
 $finder = Finder::create()
-    ->in([__DIR__.'/src', __DIR__.'/tests'])
+    ->in([__DIR__.'/src', __DIR__.'/tests', __DIR__.'/features'])
     ->append([__FILE__])
 ;
 

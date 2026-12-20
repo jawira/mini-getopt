@@ -25,6 +25,17 @@ class ValidatorTest extends TestCase
     public function testIsEmptyString()
     {
         $this->assertTrue(Validator::isEmptyString(''));
+        $this->assertFalse(Validator::isNotEmptyString(''));
+    }
+
+    /**
+     * @param mixed $value
+     */
+    #[TestDox('The value "$value" is not considered empty string')]
+    #[DataProvider('isNotEmptyStringProvider')]
+    public function testIsEmptyStringIsFalse($value)
+    {
+        $this->assertFalse(Validator::isEmptyString($value));
     }
 
     /**
@@ -45,6 +56,9 @@ class ValidatorTest extends TestCase
             ['0'],
             ["\t"],
             ["\n"],
+            ["\0"],
+            ['false'],
+            ['null'],
         ];
     }
 
@@ -78,6 +92,18 @@ class ValidatorTest extends TestCase
             ['', false],
             ['  ', false],
             ['xxx', false],
+            ['z', true],
+            ['Z', true],
+            ['9', true],
+            ['-', false],
+            ['_', false],
+            [':', false],
+            ['?', false],
+            ['=', false],
+            ["\0", false],
+            ['a ', false],
+            [' a', false],
+            ['ab', false],
         ];
     }
 
@@ -113,6 +139,22 @@ class ValidatorTest extends TestCase
             ['xxx', true],
             ['12', true],
             ['hello', true],
+            ['ab', true],
+            ['HELLO', true],
+            ['camelCase', true],
+            ['option2', true],
+            ['my-option', false],
+            ['my_option', false],
+            ['my option', false],
+            ['--help', false],
+            ['help:', false],
+            ['help::', false],
+            ['help=', false],
+            [' help', false],
+            ['help ', false],
+            ["help\n", false],
+            ['héllo', false],
+            ["he\0llo", false],
         ];
     }
 
@@ -147,6 +189,14 @@ class ValidatorTest extends TestCase
             ['', 'Σ', false],
             ['Σ', '', false],
             ['', 'ص', false],
+            ['a', 'x', true],
+            ['ab', 'help', true],
+            ['-', 'help', true],
+            ['ab', 'x', false],
+            ['-', '--', false],
+            ['help', '', false],
+            ['', 'h', false],
+            [' ', '  ', false],
         ];
     }
 }
