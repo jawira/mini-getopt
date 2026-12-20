@@ -1,93 +1,111 @@
+[![jawira/mini-getopt](https://opengraph.githubassets.com/1/jawira/mini-getopt)](https://github.com/jawira/mini-getopt)
+
 Mini Getopt (a getopt wrapper)
 ==============================
 
 Very simple wrapper for `getopt()` function.
 
-[![Latest Stable Version](https://poser.pugx.org/jawira/mini-getopt/v)](//packagist.org/packages/jawira/mini-getopt)
-[![composer.lock](https://poser.pugx.org/jawira/mini-getopt/composerlock)](//packagist.org/packages/jawira/mini-getopt)
-[![.gitattributes](https://poser.pugx.org/jawira/mini-getopt/gitattributes)](//packagist.org/packages/jawira/mini-getopt)
-[![License](https://poser.pugx.org/jawira/mini-getopt/license)](//packagist.org/packages/jawira/mini-getopt)
+[![Latest Stable Version](http://poser.pugx.org/jawira/mini-getopt/v)](https://packagist.org/packages/jawira/mini-getopt)
+[![Total Downloads](http://poser.pugx.org/jawira/mini-getopt/downloads)](https://packagist.org/packages/jawira/mini-getopt)
+[![Latest Unstable Version](http://poser.pugx.org/jawira/mini-getopt/v/unstable)](https://packagist.org/packages/jawira/mini-getopt)
+[![License](http://poser.pugx.org/jawira/mini-getopt/license)](https://packagist.org/packages/jawira/mini-getopt)
+[![PHP Version Require](http://poser.pugx.org/jawira/mini-getopt/require/php)](https://packagist.org/packages/jawira/mini-getopt)
+
+How to install
+--------------
+
+```shell
+composer require jawira/mini-getopt
+```
 
 Usage
 -----
 
-This is only a wrapper, therefore the output from `mini-getopt` is going to be 
-the same as `getopt()` function.
+Using `mini-getopt` takes three steps:
 
-1. First you have to instantiate `\Jawira\MiniGetopt\MiniGetopt`. 
+1. Create a `\Jawira\MiniGetopt\MiniGetopt` object.
+2. Declare the options your command accepts.
+3. Read the values passed by the user, or generate the documentation of your
+   command.
 
-2. Then you have to configure options you want to use. To do so use the 
-following methods:
+`mini-getopt` is a wrapper: values are read with PHP's [`getopt()`][getopt]
+function, so they are returned in the same format.
 
-    - `MiniGetopt::addRequired`.
-    - `MiniGetopt::addOptional`.
-    - `MiniGetopt::addNoValue`.
+### Declare options
 
-3. To retrieve values you have to call one of the following method:
+There are three kinds of options, one method for each kind:
 
-    - `MiniGetopt::getopt` returns the same as `getopt()`. Optionally you  can pass `$optind` parameter.
-    - `MiniGetopt::getOption` to get only one value.
-    - `MiniGetopt::doc` get documentation.
+| Method          | The option…                       | Example                  |
+|-----------------|-----------------------------------|--------------------------|
+| `addRequired()` | must be followed by a value       | `-f png`, `--format=png` |
+| `addOptional()` | may be followed by a value        | `-r`, `-r3`, `--retry=3` |
+| `addNoValue()`  | never takes a value (it's a flag) | `-v`, `--verbose`        |
 
-Basic usage
------------
+The methods take these arguments:
 
-PHP code:
+| Argument      | Description                                                                                             |
+|---------------|---------------------------------------------------------------------------------------------------------|
+| `shortOption` | One letter or digit, used as `-f`.                                                                      |
+| `longOption`  | Two or more letters or digits, used as `--format`.                                                      |
+| `description` | Text displayed in the documentation.                                                                    |
+| `placeholder` | Name of the value displayed in the documentation, `value` by default. Not available for `addNoValue()`. |
+
+You must give a short option, a long option, or both. Only letters and digits
+are allowed, so `--dry-run` or `--dry_run` are invalid. An invalid option
+throws a `\Jawira\MiniGetopt\MiniGetoptException`.
+
+The methods can be chained:
 
 ```php
-// resources/example.php
-// Preparing options
 $mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired(shortOption: 'f', longOption: 'format');  // value is required
-$mg->addOptional(shortOption: 'r', longOption: 'retry');   // value is optional
-$mg->addOptional(shortOption: 'q');                        // only short option
-$mg->addNoValue(shortOption: 'v', longOption: 'verbose');  // no value
-$mg->addNoValue(longOption: 'version');                    // only long option
+$mg->addRequired(shortOption: 'f', longOption: 'format', description: 'Format to export', placeholder: 'png|gif|svg')
+   ->addOptional(shortOption: 'r', longOption: 'retry', description: 'Retry on error', placeholder: 'count')
+   ->addOptional(shortOption: 'q', description: 'Quiet mode', placeholder: 'yes|no')  // short option only
+   ->addNoValue(shortOption: 'v', longOption: 'verbose', description: 'Display verbose messages')
+   ->addNoValue(longOption: 'version', description: 'Show version');                 // long option only
+```
 
-// Calling getopt
+The examples below use these options in a file named `example.php`.
+
+### Read all options with `getopt()`
+
+`getopt()` returns an array with the options given by the user:
+
+```php
 var_export($mg->getopt());
 ```
 
-Executing code:
+- The key is the option name, as typed by the user (short or long).
+- The value is a `string` when a value is given, `false` when there is no
+  value.
+- An option given several times returns a list of values.
+- Options that were not declared are ignored.
 
 ```console
-$ php resources/example.php
-
+$ php example.php
 array (
 )
-```
 
-```console
-$ php resources/example.php -f=xml
-
+$ php example.php -f png
 array (
-   'f' => 'xml',
+  'f' => 'png',
 )
-```
 
-```console
-$ php resources/example.php --format=xml -r -v
-
+$ php example.php --format=gif -r -v
 array (
-  'format' => 'xml',
+  'format' => 'gif',
   'r' => false,
   'v' => false,
 )
-```
 
-```console
-$ php resources/example.php -f=json -r=yes -v
-
+$ php example.php -f svg -r3 -qno
 array (
-    'f' => 'json',
-    'r' => 'yes',
-    'v' => false,
+  'f' => 'svg',
+  'r' => '3',
+  'q' => 'no',
 )
-```
 
-```console
-$ php resources/example.php --retry -vvv
-
+$ php example.php --retry -vvv
 array (
   'retry' => false,
   'v' => 
@@ -97,51 +115,83 @@ array (
     2 => false,
   ),
 )
-```
 
-```console
-$ php resources/example.php --version=banana --invalid
-
+$ php example.php --version=banana --unknown
 array (
   'version' => false,
 )
 ```
 
-`optind` parameter
-------------------
+> [!NOTE]
+> An optional value must be attached to its option: `-r3` or `--retry=3`. With
+> `-r 3`, the value `3` is not read.
+
+### Read one option with `getOption()`
+
+`getOption()` returns the value of a single option. Give both its short and
+long names, so the value is found whichever name the user typed:
 
 ```php
-// Setup
-$mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired(shortOption: 'f', longOption: 'format');
-$mg->addNoValue(shortOption: 'v', longOption: 'verbose');
+$format = $mg->getOption('f', 'format');
+$verbose = $mg->getOption('v', 'verbose');
+```
 
-// Calling getopt function with `optind` parameter
+It returns:
+
+- `null` when the option is absent,
+- `false` when the option has no value,
+- a `string` with the value,
+- a list when the option is given several times.
+
+If the user gives both names, the short one is used.
+
+```console
+$ php example.php -f png        # $format is 'png', $verbose is null
+$ php example.php --format=gif  # $format is 'gif', $verbose is null
+$ php example.php -vv           # $format is null,  $verbose is [false, false]
+```
+
+### Read remaining arguments with `$optind`
+
+Parsing stops at the first argument that is not an option, or after `--`. Pass
+a variable to `getopt()` to get the index where parsing stopped, then use it
+to read the remaining arguments from `$argv`:
+
+```php
 $optind = null;
 $options = $mg->getopt($optind);
-echo "optind: $optind" . PHP_EOL;
+$files = array_slice($argv, $optind);
 ```
 
 ```console
-$ php resources/example.php --format=pdf -vv
-optind: 3
+$ php example.php -f png -v image1.bmp image2.bmp
 ```
 
-Generate doc
-------------
+Here `$optind` is `4` and `$files` is `['image1.bmp', 'image2.bmp']`.
+
+### Generate documentation with `doc()`
+
+`doc()` builds the help text of your command from the declared options. Both
+arguments are optional:
+
+- a description of the command,
+- a list of usage examples.
 
 ```php
-$mg = new \Jawira\MiniGetopt\MiniGetopt();
-$mg->addRequired(shortOption: 'f', longOption: 'format', description: 'Format to export', placeholder: 'png|gif|svg');
-$mg->addOptional(shortOption: 'r', longOption: 'retry', description: 'Retry on error', placeholder: 'count');
-$mg->addOptional(shortOption: 'q', description: 'Quiet mode', placeholder: 'yes|no');
-$mg->addNoValue(shortOption: 'v', longOption: 'verbose', description: 'Display verbose messages');
-$mg->addNoValue(longOption: 'version', description: 'Show version');
-echo $mg->doc();
+echo $mg->doc(
+    'Export images to another format.',
+    ['example.php -f <format> [options]', 'example.php --version']
+);
 ```
 
 ```console
-$ php resources/example.php
+$ php example.php
+Export images to another format.
+
+Usage:
+  example.php -f <format> [options]
+  example.php --version
+
 Options:
   -f --format=<png|gif|svg>  Format to export
   -r --retry=[count]         Retry on error
@@ -151,13 +201,8 @@ Options:
 
 ```
 
-
-How to install
---------------
-
-```console
-$ composer install jawira/mini-getopt
-```
+In the documentation, a required value is shown as `<value>` and an optional
+value as `[value]`.
 
 Contributing
 ------------
@@ -202,3 +247,4 @@ Packages from jawira
 </dl>
 
 [Github]: https://github.com/jawira/mini-getopt
+[getopt]: https://www.php.net/manual/en/function.getopt.php
